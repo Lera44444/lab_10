@@ -60,9 +60,45 @@ public:
 };
 
 int main() {
-    std::cout << "=== Коммит 1: базовая реализация класса ===\n";
-    MyPipeline<int> pipeline;
-    std::cout << "Размер конвейера: " << pipeline.size() << "\n";
-    std::cout << "Пуст? " << (pipeline.empty() ? "да" : "нет") << "\n";
+    try {
+        std::cout << "=== Демонстрация MyPipeline<int> ===\n";
+        MyPipeline<int> intPipeline;
+        intPipeline.addStep("прибавить 10", [](int x) { return x + 10; });
+        intPipeline.addStep("умножить на 2", [](int x) { return x * 2; });
+        intPipeline.addStep("вычесть 5", [](int x) { return x - 5; });
+        std::cout << intPipeline;
+
+        int входноеЗначение = 7;
+        std::cout << "\nrun(" << входноеЗначение << ") = " 
+                  << intPipeline.run(входноеЗначение) << "\n";
+
+        std::vector<int> результатыТрассировки = intPipeline.trace(входноеЗначение);
+        std::cout << "trace(" << входноеЗначение << "): ";
+        for (size_t i = 0; i < результатыТрассировки.size(); ++i) {
+            std::cout << результатыТрассировки[i];
+            if (i + 1 < результатыТрассировки.size()) 
+                std::cout << " -> ";
+        }
+        std::cout << "\n\n";
+
+        std::cout << "=== Демонстрация MyPipeline<std::string> ===\n";
+        MyPipeline<std::string> stringPipeline;
+        stringPipeline.addStep("добавить префикс", 
+            [](std::string s) { return "Привет, " + s; });
+        stringPipeline.addStep("в верхний регистр", 
+            [](std::string s) {
+                std::transform(s.begin(), s.end(), s.begin(), ::toupper);
+                return s;
+            });
+        stringPipeline.addStep("добавить восклицание", 
+            [](std::string s) { return s + "!"; });
+
+        std::string входнаяСтрока = "мир";
+        std::cout << "run(\"" << входнаяСтрока << "\") = \"" 
+                  << stringPipeline.run(входнаяСтрока) << "\"\n";
+    }
+    catch (const std::exception& e) {
+        std::cerr << "Ошибка: " << e.what() << std::endl;
+    }
     return 0;
 }
