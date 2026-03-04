@@ -95,10 +95,20 @@ int main() {
 
         std::string входнаяСтрока = "мир";
         std::cout << "run(\"" << входнаяСтрока << "\") = \"" 
-                  << stringPipeline.run(входнаяСтрока) << "\"\n";
+                  << stringPipeline.run(входнаяСтрока) << "\"\n\n";
+
+        std::cout << "=== Демонстрация исключения (out_of_range) ===\n";
+        MyPipeline<double> фиктивныйКонвейер;
+        фиктивныйКонвейер.addStep("фиктивный шаг", [](double x) { return x; });
+        try {
+            фиктивныйКонвейер.removeStep(100);
+        } catch (const std::out_of_range& e) {
+            std::cout << "Перехвачено std::out_of_range: " << e.what() << "\n";
+        }
     }
     catch (const std::exception& e) {
-        std::cerr << "Ошибка: " << e.what() << std::endl;
+        std::cerr << "Непредвиденная ошибка: " << e.what() << std::endl;
+        return 1;
     }
     return 0;
 }
